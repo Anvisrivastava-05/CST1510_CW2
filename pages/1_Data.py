@@ -1,7 +1,7 @@
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import count_records, get_all_records, get_columns, search_records
+from app_model.records import count_records, get_all_records, get_columns, search_records, Earthquake
 from app_model.session import require_login
 
 st.set_page_config(page_title="Data", layout="wide")
@@ -30,4 +30,29 @@ df = df.sort_values(sort_column, ascending=not largest_first)
 
 st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
 st.dataframe(df, hide_index=True)
+
+# earthquake class
+if not df.empty:
+    st.subheader("Earthquake Details")
+
+    selected_index = st.selectbox(
+        "Choose an earthquake",
+        range(len(df)),
+        format_func=lambda i: f"{df.iloc[i]['place']} (Magnitude {df.iloc[i]['magnitude']})"
+    )
+
+    selected_row = df.iloc[selected_index]
+
+    earthquake = Earthquake(
+        float(selected_row["magnitude"]),
+        str(selected_row["place"])
+    )
+
+    st.write(earthquake.get_summary())
+
+    if earthquake.is_high_magnitude():
+        st.warning("This is a high-magnitude earthquake.")
+    else:
+        st.info("This is not a high-magnitude earthquake.")
+
 conn.close()

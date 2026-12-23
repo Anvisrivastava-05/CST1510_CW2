@@ -1,6 +1,19 @@
+
 import pandas as pd
 
 TABLE = "records"
+
+
+class Earthquake:
+    def __init__(self, magnitude, place):
+        self.magnitude = magnitude
+        self.place = place
+
+    def get_summary(self):
+        return f"An earthquake of magnitude {self.magnitude} occurred at {self.place}."
+
+    def is_high_magnitude(self):
+        return self.magnitude >= 5.0
 
 
 def load_csv(conn, csv_path):
